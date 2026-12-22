@@ -1,0 +1,16 @@
+{
+  "name": "sculta-cloud-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "sculta-3d": "^0.4.7"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
