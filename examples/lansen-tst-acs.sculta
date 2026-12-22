@@ -1,0 +1,97 @@
+# LANSEN TST-ACS — preliminary coordinated vessel assembly
+# Units mm. Dimensions transcribed from supplied drawing excerpts.
+# VERIFY against full PDF before fabrication: shell OD, wall/head thickness,
+# nozzle projections/elevations, flange classes, bolt-circle and support sizing
+# are not legible/fully dimensioned in the supplied orientation screenshot.
+
+units("mm")
+smooth(40)
+
+# ---------------- MASTER PARAMETERS ----------------
+# Drawing-derived reference dimensions
+shell_od = 3600                 # PROVISIONAL: confirm from GA drawing
+shell_r = shell_od / 2
+shell_h = 6150                  # straight shell height
+overall_h = 9885                # overall drawing reference
+skirt_od = 4010                 # approximate base/skirt OD
+skirt_r = skirt_od / 2
+skirt_h = 1700                  # PROVISIONAL visual allowance
+base_t = 32                     # PROVISIONAL
+shell_t = 16                    # PROVISIONAL
+flange_t = 28                   # visual allowance only
+bolt_pcd_r = 1850               # PROVISIONAL; confirm bolt circle
+bolt_d = 36                     # 24 x M36 per drawing note
+bolt_h = 160                    # visual allowance only
+
+# ---------------- PRESSURE VESSEL BODY ----------------
+# Shell, top/bottom closure and circumferential seam bands are separate parts.
+shell = cyl(shell_r, shell_h, z0=skirt_h) | mat("SA-240 304", color=(0.68,0.72,0.76), metallic=0.72, roughness=0.28)
+bottom_head = sphere(shell_r, segs=64, rings=24) | scale(1,1,0.18) | move(0,0,skirt_h)
+top_head = sphere(shell_r, segs=64, rings=24) | scale(1,1,0.18) | move(0,0,skirt_h+shell_h)
+bottom_seam = torus(shell_r-8, 18, segs=96, rings=12) | move(0,0,skirt_h+35)
+top_seam = torus(shell_r-8, 18, segs=96, rings=12) | move(0,0,skirt_h+shell_h-35)
+
+# ---------------- SKIRT / BASE / ANCHORAGE ----------------
+skirt = pipe(skirt_r, skirt_r-18, skirt_h) | move(0,0,skirt_h/2)
+base_ring = pipe(skirt_r+70, skirt_r-70, base_t) | move(0,0,base_t/2)
+top_skirt_ring = pipe(skirt_r+25, skirt_r-25, 45) | move(0,0,skirt_h-22.5)
+anchor_bolts = cyl(bolt_d/2, bolt_h, at=[(bolt_pcd_r*cos(7.5+15*i),bolt_pcd_r*sin(7.5+15*i),bolt_h/2) for i in range(24)]) | mat("Anchor bolt galvanized", color=(0.55,0.58,0.62), metallic=0.8, roughness=0.25)
+anchor_washers = cyl(58, 12, at=[(bolt_pcd_r*cos(7.5+15*i),bolt_pcd_r*sin(7.5+15*i),bolt_h+6) for i in range(24)])
+anchor_nuts = cyl(31, 32, segs=6, at=[(bolt_pcd_r*cos(7.5+15*i),bolt_pcd_r*sin(7.5+15*i),bolt_h+28) for i in range(24)])
+
+# ---------------- NOZZLE HELPER COMPONENTS ----------------
+# Side nozzle assemblies are shown as external neck + flange + blind face.
+# Coordinates below are orientation placeholders pending nozzle elevation table.
+# Horizontal cylinders use axis=x or axis=y; radial placement is by at=(x,y,z).
+# N1 inlet DN300 at 0 deg; N2 outlet DN300 at 180 deg.
+N1_neck = cyl(150,420,axis=x,at=(shell_r+210,0,skirt_h+900)) | mat("SA-312 TP304",color=(0.68,0.72,0.76),metallic=0.7)
+N1_flange = pipe(235,150,32) | rot(0,90,0) | move(shell_r+420,0,skirt_h+900)
+N1_face = cyl(150,32,axis=x,at=(shell_r+436,0,skirt_h+900))
+N2_neck = cyl(150,420,axis=x,at=(-shell_r-210,0,skirt_h+1200))
+N2_flange = pipe(235,150,32) | rot(0,90,0) | move(-shell_r-420,0,skirt_h+1200)
+N2_face = cyl(150,32,axis=x,at=(-shell_r-436,0,skirt_h+1200))
+
+# N3 drain DN80, bottom-side low point; N4 pressure gauge DN25;
+# N5 pressure relief DN25; N6 air relief/spare DN50; N7 air vent DN25;
+# N8 thermometer/spare DN25. Neck/flange sizes are nominal visual proxies.
+N3_drain_neck = cyl(40,260,axis=z,at=(0,-shell_r+80,skirt_h+120))
+N3_drain_flange = pipe(82,40,22) | move(0,-shell_r+80,skirt_h+250)
+N4_pressure_gauge = cyl(12.5,180,axis=x,at=(shell_r+90,0,skirt_h+3100))
+N4_flange = pipe(55,12.5,18) | rot(0,90,0) | move(shell_r+180,0,skirt_h+3100)
+N5_relief_valve_neck = cyl(12.5,190,axis=x,at=(-shell_r-95,0,skirt_h+3650))
+N5_relief_valve_body = sphere(48,segs=24,rings=12) | scale(1,1,1.35) | move(-shell_r-205,0,skirt_h+3650)
+N6_air_relief_neck = cyl(25,190,axis=y,at=(0,shell_r+95,skirt_h+4200))
+N6_air_relief_cap = cyl(48,42,axis=y,at=(0,shell_r+210,skirt_h+4200))
+N7_air_vent_neck = cyl(12.5,220,axis=y,at=(0,-shell_r-110,skirt_h+5000))
+N7_vent_cap = cyl(38,35,axis=y,at=(0,-shell_r-235,skirt_h+5000))
+N8_thermometer_neck = cyl(12.5,170,axis=x,at=(shell_r+85,0,skirt_h+5550))
+N8_thermometer_head = sphere(35,segs=24,rings=12) | move(shell_r+190,0,skirt_h+5550)
+
+# Five temperature sensor bosses T1–T5, DN25, distributed around shell.
+T1_sensor = cyl(12.5,145,axis=x,at=(shell_r+72,0,skirt_h+1800))
+T2_sensor = cyl(12.5,145,axis=y,at=(0,shell_r+72,skirt_h+2600))
+T3_sensor = cyl(12.5,145,axis=x,at=(-shell_r-72,0,skirt_h+3400))
+T4_sensor = cyl(12.5,145,axis=y,at=(0,-shell_r-72,skirt_h+4200))
+T5_sensor = cyl(12.5,145,axis=x,at=(shell_r+72,0,skirt_h+5200))
+
+# M1 manhole DN600: side neck, raised flange and cover.
+M1_manhole_neck = cyl(300,360,axis=x,at=(shell_r+180,0,skirt_h+3000))
+M1_manhole_flange = pipe(430,300,38) | rot(0,90,0) | move(shell_r+365,0,skirt_h+3000)
+M1_manhole_cover = cyl(300,35,axis=x,at=(shell_r+405,0,skirt_h+3000))
+M1_cover_bolts = cyl(14,42,axis=x,at=[(shell_r+430,390*cos(15+30*i),skirt_h+3000+390*sin(15+30*i)) for i in range(12)])
+
+# ---------------- ORIENTATION / LIFTING / EARTHING ----------------
+# Trunnion pairs at 45/225 and 135/315 degrees as labelled on drawing.
+trunnion_45 = cyl(95,360,axis=x,at=(shell_r+120, shell_r*0.707, skirt_h+2100))
+trunnion_225 = cyl(95,360,axis=x,at=(-shell_r-120,-shell_r*0.707,skirt_h+2100))
+trunnion_135 = cyl(95,360,axis=y,at=(-shell_r*0.707,shell_r+120,skirt_h+2100))
+trunnion_315 = cyl(95,360,axis=y,at=(shell_r*0.707,-shell_r-120,skirt_h+2100))
+tailing_lug = box(220,90,260) | move(-shell_r*0.72,shell_r*0.69,skirt_h+shell_h-120)
+earthing_boss_0 = cyl(32,90,axis=x,at=(shell_r+45,0,skirt_h+150))
+earthing_boss_180 = cyl(32,90,axis=x,at=(-shell_r-45,0,skirt_h+150))
+
+# ---------------- SKIRT STIFFENERS / ACCESSORIES ----------------
+# 24 external skirt stiffener pads are visual indicators, not weld details.
+skirt_stiffeners = box(110,28,420,at=[((skirt_r+10)*cos(15*i),(skirt_r+10)*sin(15*i),skirt_h/2) for i in range(24)])
+# Overall height target marker; current body is intentionally not stretched to
+# 9885 until head, nozzle and support elevations are checked against GA sections.
