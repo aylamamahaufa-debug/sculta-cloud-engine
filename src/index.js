@@ -15,41 +15,31 @@ const STUDIO_HTML = String.raw`<!doctype html>
 <meta name="theme-color" content="#101820">
 <title>Sculta Studio</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#101820;color:#edf2f7}
-*{box-sizing:border-box}body{margin:0 auto;max-width:920px;padding:18px}
-h1{font-size:26px;margin:8px 0}p{color:#aebdca;line-height:1.5}
-.panel{background:#182632;border:1px solid #344653;border-radius:14px;padding:14px;margin:14px 0}
-label{display:block;font-size:13px;color:#c2d0db;margin:10px 0 6px}
-input,textarea,select{width:100%;border:1px solid #405563;border-radius:9px;background:#0d151c;color:#fff;padding:12px;font:inherit}
-textarea{min-height:230px;resize:vertical;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
-button{border:0;border-radius:9px;padding:11px 14px;background:#5ca6d8;color:#06131c;font-weight:700;margin:8px 6px 0 0}
-button.secondary{background:#344a59;color:#fff}button:disabled{opacity:.5}
-.actions{display:flex;flex-wrap:wrap;gap:4px}.status{white-space:pre-wrap;font-size:13px;color:#b8d8ed}
-img{width:100%;height:auto;background:#0b1116;border-radius:8px}
-small{color:#9aabb8}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:600px){body{padding:12px}.row{grid-template-columns:1fr}}
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#0a1119;color:#e8eef5;--panel:#121e2a;--panel2:#172635;--line:#26394a;--muted:#9aabba;--accent:#55c2b2;--blue:#69aee8;--warn:#e7b66b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#18364a 0,transparent 38%),#0a1119;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:5;background:#0b141eeF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px);padding:13px max(18px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.2px}.brandmark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#65d4c0,#367eaa);display:grid;place-items:center;color:#07141b;font-size:20px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:1.5px}
+.topnav{display:flex;gap:18px;color:var(--muted);font-size:13px}.topnav a{color:inherit;text-decoration:none}.topnav a:hover{color:#fff}
+main{max-width:1180px;margin:auto;padding:28px 20px 56px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:10px 0 24px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:9px 0 10px;letter-spacing:-1.3px}.hero p{max-width:720px;margin:0;color:var(--muted);line-height:1.65;font-size:14px}.live{white-space:nowrap;border:1px solid #28594f;background:#12332f;color:#8de1ce;border-radius:30px;padding:9px 13px;font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 22px}.metric{background:linear-gradient(145deg,#142331,#101b26);border:1px solid var(--line);border-radius:15px;padding:15px}.metric span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.metric b{display:block;font-size:19px;margin-top:7px}.metric em{font-style:normal;color:var(--accent);font-size:11px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:16px;align-items:start}.panel{background:linear-gradient(160deg,#152331,#101a25);border:1px solid var(--line);border-radius:18px;padding:19px;margin:0 0 16px;box-shadow:0 12px 30px #0002}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panel h2{font-size:16px;margin:0;letter-spacing:.1px}.step{font-size:10px;color:var(--accent);border:1px solid #28574f;padding:5px 8px;border-radius:20px;letter-spacing:1px}
+label{display:block;font-size:12px;color:#bdcbd7;margin:14px 0 7px;font-weight:650}input,textarea,select{width:100%;border:1px solid #344a5b;border-radius:11px;background:#0a141d;color:#f4f7fa;padding:13px;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #55c2b21c}textarea{min-height:440px;resize:vertical;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}.hint{color:var(--muted);font-size:11px;line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{border:1px solid transparent;border-radius:10px;padding:11px 14px;background:linear-gradient(135deg,#67d4c0,#54a9c9);color:#07171d;font-weight:750;font-size:12px;cursor:pointer;transition:transform .15s,filter .15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button.secondary{background:#203545;border-color:#365064;color:#e5edf4}button:disabled{opacity:.5;cursor:wait}
+.statusbox{display:flex;gap:9px;align-items:flex-start;background:#0b1720;border:1px solid #263d4d;border-radius:10px;padding:11px;margin-top:14px}.statusdot{width:8px;height:8px;background:var(--accent);border-radius:50%;margin-top:5px;flex:none}.status{white-space:pre-wrap;font-size:12px;color:#bdd2df;line-height:1.5}
+.previewbox{min-height:280px;border:1px dashed #3a5264;border-radius:13px;background:linear-gradient(45deg,#0b141d,#142331);display:grid;place-items:center;overflow:hidden;padding:10px}.previewempty{text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.previewempty strong{display:block;color:#dce8ef;font-size:14px;margin-bottom:5px}img{display:block;width:100%;height:auto;max-height:600px;object-fit:contain;background:#0b1116;border-radius:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c7d6e2;font-size:11px;line-height:1.55;max-height:360px;overflow:auto;background:#0a141d;border:1px solid #263b4c;border-radius:10px;padding:13px;margin:12px 0 0}.notice{border-left:3px solid var(--warn);padding:10px 12px;background:#33281955;color:#d8c5a5;font-size:11px;line-height:1.55;border-radius:0 8px 8px 0;margin-top:14px}.footer{color:#718596;font-size:11px;text-align:center;padding:22px 0 0}
+@media(max-width:800px){main{padding:20px 13px 40px}.topbar{padding:10px 14px}.topnav{gap:10px}.hero{display:block}.live{display:inline-block;margin-top:14px}.metrics{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.panel{padding:15px}textarea{min-height:360px}}
+@media(max-width:420px){.topnav a:nth-child(2){display:none}.metrics{gap:8px}.metric{padding:12px}.metric b{font-size:17px}.actions button{flex:1 1 42%}}
 </style></head>
 <body>
-<h1>Sculta Studio</h1>
-<p>Studio pemodelan bejana tekan LANSEN TST-ACS. Template awal memuat shell, skirt, 24 anchor bolt, nozzle list M1/N1–N8/T1–T5, trunnion, tailing lug dan earthing boss. Dimensi bertanda provisional wajib diverifikasi ke seluruh lembar GA sebelum fabrikasi.</p>
-<div class="panel">
-<label>API key (hanya tersimpan di memori halaman ini)</label>
-<input id="key" type="password" autocomplete="off" placeholder="Masukkan SCULTA_API_KEY">
-<small>Jangan bagikan API key. Kunci tidak disimpan ke browser atau server.</small>
-<label>Kode Sculta-Pipe</label>
-<textarea id="code" spellcheck="false"></textarea><div class="actions"><button class="secondary" id="load-vessel">Muat template LANSEN TST-ACS</button></div>
-<div class="actions">
-<button id="eval">Validasi / evaluasi</button>
-<button id="render">Render PNG</button>
-<button id="glb">Ekspor GLB</button>
-<button class="secondary" id="stl">Ekspor STL</button>
-<button class="secondary" id="step">Ekspor STEP</button>
-<button class="secondary" id="svg">Ekspor SVG</button><button class="secondary" id="ifc">Ekspor IFC4</button><button class="secondary" id="dxf">Ekspor DXF (bisa disimpan DWG)</button>
-</div>
-<div id="status" class="status" role="status">Siap. Masukkan API key dan jalankan evaluasi.</div>
-</div>
-<div class="panel"><b>Preview</b><div id="preview"><p>Preview PNG akan muncul di sini.</p></div></div>
-<div class="panel"><b>Hasil evaluasi</b><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#c7d6e2"></pre></div>
+<header class="topbar"><div class="brand"><div class="brandmark">S</div><div>SCULTA STUDIO<small>3D ENGINEERING WORKSPACE</small></div></div><nav class="topnav"><a href="#editor">Editor</a><a href="#preview-panel">Preview</a><a href="#exports">Export</a></nav></header>
+<main>
+<section class="hero"><div><div class="eyebrow">Parametric CAD · Cloud workspace</div><h1>Design. Inspect. Export.</h1><p>Lingkungan kerja Sculta-Pipe untuk membangun model 3D parametrik, memvalidasi geometri, melihat hasil render, dan menyiapkan berkas pertukaran CAD/BIM.</p></div><div class="live">● ENGINE ONLINE</div></section>
+<section class="metrics"><div class="metric"><span>Workspace</span><b>LANSEN TST-ACS</b><em>Project template</em></div><div class="metric"><span>Model units</span><b>Millimeter</b><em>Metric system</em></div><div class="metric"><span>Geometry</span><b>Parametric 3D</b><em>Sculta-Pipe</em></div><div class="metric"><span>Output</span><b>CAD / BIM</b><em>Mesh & exchange</em></div></section>
+<div class="workspace"><section id="editor" class="panel"><div class="panelhead"><h2>Model source editor</h2><span class="step">01 · BUILD</span></div><label for="key">API access key</label><input id="key" type="password" autocomplete="off" placeholder="Masukkan SCULTA_API_KEY"><div class="hint">Kunci hanya berada di memori halaman ini. Jangan bagikan API key.</div><label for="code">Sculta-Pipe source</label><textarea id="code" spellcheck="false" aria-label="Sculta-Pipe source code"></textarea><div class="actions"><button class="secondary" id="load-vessel">Muat template LANSEN TST-ACS</button></div><div class="actions"><button id="eval">Validasi / evaluasi</button><button class="secondary" id="render">Render PNG</button></div><div class="statusbox"><span class="statusdot"></span><div id="status" class="status" role="status">Siap. Masukkan API key dan jalankan evaluasi.</div></div><div class="notice">Dimensi provisional dan geometri rekonstruksi harus diperiksa terhadap seluruh drawing/GA sebelum dipakai untuk fabrikasi atau analisis engineering.</div></section>
+<div><section id="preview-panel" class="panel"><div class="panelhead"><h2>Model preview</h2><span class="step">02 · INSPECT</span></div><div id="preview" class="previewbox"><div class="previewempty"><strong>Belum ada preview</strong>Jalankan Render PNG untuk melihat geometri model.</div></div></section>
+<section id="exports" class="panel"><div class="panelhead"><h2>Export & exchange</h2><span class="step">03 · DELIVER</span></div><div class="hint">Unduh model untuk visualisasi, fabrikasi prototipe, atau pertukaran data CAD/BIM.</div><div class="actions"><button id="glb">Ekspor GLB</button><button class="secondary" id="stl">Ekspor STL</button><button class="secondary" id="step">Ekspor STEP</button><button class="secondary" id="svg">Ekspor SVG</button><button class="secondary" id="ifc">Ekspor IFC4</button><button class="secondary" id="dxf">Ekspor DXF</button></div><div class="hint" style="margin-top:10px">DXF adalah format pertukaran gambar; untuk file DWG native, buka DXF di CAD lalu simpan sebagai DWG. IFC4 yang dihasilkan berupa geometri tessellated.</div></section>
+<section class="panel"><div class="panelhead"><h2>Evaluation report</h2><span class="step">04 · CHECK</span></div><pre id="result">Hasil validasi akan ditampilkan di sini.</pre></section></div></div>
+<div class="footer">SCULTA STUDIO · Parametric 3D Cloud Engine</div></main>
 <script>
 const $=id=>document.getElementById(id);
 function setStatus(s){$("status").textContent=s}
