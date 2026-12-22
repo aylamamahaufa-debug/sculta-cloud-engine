@@ -46,7 +46,7 @@ cube = box(40, 40, 40)
 <button id="glb">Ekspor GLB</button>
 <button class="secondary" id="stl">Ekspor STL</button>
 <button class="secondary" id="step">Ekspor STEP</button>
-<button class="secondary" id="svg">Ekspor SVG</button>
+<button class="secondary" id="svg">Ekspor SVG</button><button class="secondary" id="ifc">Ekspor IFC4</button><button class="secondary" id="dxf">Ekspor DXF (bisa disimpan DWG)</button>
 </div>
 <div id="status" class="status" role="status">Siap. Masukkan API key dan jalankan evaluasi.</div>
 </div>
@@ -60,8 +60,26 @@ async function callApi(path){const v=inputs();setStatus("Memproses "+path+" ..."
 $("eval").onclick=async()=>{try{const r=await callApi("/eval");const j=await r.json();$("result").textContent=JSON.stringify(j,null,2);setStatus(j.ok===false?"Evaluasi selesai dengan peringatan/kegagalan.":"Evaluasi berhasil.");}catch(e){setStatus(e.message)}};
 $("render").onclick=async()=>{try{const r=await callApi("/render?size=768");const b=await r.blob();const u=URL.createObjectURL(b);$("preview").innerHTML="";const im=document.createElement("img");im.alt="Preview model Sculta";im.src=u;$("preview").appendChild(im);setStatus("Render PNG berhasil.");}catch(e){setStatus(e.message)}};
 async function download(format){try{const r=await callApi("/export?format="+format);const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="sculta-model."+format;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);setStatus("Ekspor "+format.toUpperCase()+" berhasil.");}catch(e){setStatus(e.message)}}
-$("glb").onclick=()=>download("glb");$("stl").onclick=()=>download("stl");$("step").onclick=()=>download("step");$("svg").onclick=()=>download("svg");
+$("glb").onclick=()=>download("glb");$("stl").onclick=()=>download("stl");$("step").onclick=()=>download("step");$("svg").onclick=()=>download("svg");$("ifc").onclick=()=>download("ifc");$("dxf").onclick=()=>download("dxf");
 </script></body></html>`;
+
+
+function bytesOf(v){if(v instanceof Uint8Array)return v;if(v instanceof ArrayBuffer)return new Uint8Array(v);if(ArrayBuffer.isView(v))return new Uint8Array(v.buffer,v.byteOffset,v.byteLength);throw Error("GLB bukan data biner");}
+function glbMeshes(input){
+ const b=bytesOf(input),d=new DataView(b.buffer,b.byteOffset,b.byteLength);if(d.getUint32(0,true)!==0x46546c67)throw Error("Header GLB tidak valid");
+ let p=12,j=null,bin=null;while(p+8<=b.length){const n=d.getUint32(p,true),t=d.getUint32(p+4,true);p+=8;if(t===0x4e4f534a)j=JSON.parse(new TextDecoder().decode(b.slice(p,p+n)).trim());if(t===0x004e4942)bin=b.slice(p,p+n);p+=n;}
+ if(!j||!bin)throw Error("Chunk GLB tidak lengkap");const v=new DataView(bin.buffer,bin.byteOffset,bin.byteLength);
+ function acc(k){const a=j.accessors[k],bv=j.bufferViews[a.bufferView],size={5121:1,5123:2,5125:4,5126:4}[a.componentType],n=a.type==="VEC3"?3:1,stride=bv.byteStride||size*n,start=(bv.byteOffset||0)+(a.byteOffset||0),out=[];for(let x=0;x<a.count;x++){let row=[];for(let q=0;q<n;q++){let o=start+x*stride+q*size;row.push(a.componentType===5121?v.getUint8(o):a.componentType===5123?v.getUint16(o,true):a.componentType===5125?v.getUint32(o,true):v.getFloat32(o,true));}out.push(n===1?row[0]:row);}return out;}
+ let out=[];for(const m of j.meshes||[])for(const pr of m.primitives||[]){if(pr.mode!==undefined&&pr.mode!==4)continue;let pos=acc(pr.attributes.POSITION),ix=pr.indices===undefined?pos.map((_,i)=>i):acc(pr.indices),faces=[];for(let i=0;i+2<ix.length;i+=3)faces.push([ix[i],ix[i+1],ix[i+2]]);if(pos.length&&faces.length)out.push({name:m.name||"ScultaPart"+(out.length+1),pos,faces});}if(!out.length)throw Error("Mesh segitiga tidak ditemukan");return out;
+}
+function dxfMesh(ms){let a=["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","0","ENDSEC","0","SECTION","2","ENTITIES"];for(const m of ms)for(const f of m.faces){let p=f.map(i=>m.pos[i]);a.push("0","3DFACE","8",m.name,"10",p[0][0],"20",p[0][1],"30",p[0][2],"11",p[1][0],"21",p[1][1],"31",p[1][2],"12",p[2][0],"22",p[2][1],"32",p[2][2],"13",p[2][0],"23",p[2][1],"33",p[2][2]);}a.push("0","ENDSEC","0","EOF");return a.join("\n")+"\n";}
+function ifcMesh(ms){
+ let id=1,L=[],add=t=>{let x=id++;L.push("#"+x+"="+t+";");return x;};
+ let o=add("IFCCARTESIANPOINT((0.,0.,0.))"),ax=add("IFCAXIS2PLACEMENT3D(#"+o+",$,$)"),ctx=add("IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-5,#"+ax+",$)"),u=add("IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.)"),us=add("IFCUNITASSIGNMENT((#"+u+"))");
+ add("IFCPROJECT('3zYx0Vv2P4WQ9mL7kR1sAa',$,'Sculta IFC4 Export',$,$,$,$,(#"+ctx+"),#"+us+")");
+ for(const m of ms){let pts=m.pos.map(p=>"("+p.map(x=>Number(x).toFixed(6)).join(",")+")").join(","),c=add("IFCCARTESIANPOINTLIST3D(("+pts+"))"),faces=m.faces.map(f=>"("+f.map(x=>x+1).join(",")+")").join(","),t=add("IFCTRIANGULATEDFACESET(#"+c+",$,.T.,("+faces+"),$)"),sh=add("IFCSHAPEREPRESENTATION(#"+ctx+",'Body','Tessellation',(#"+t+"))"),pd=add("IFCPRODUCTDEFINITIONSHAPE($,$,(#"+sh+"))"),nm=m.name.replace(/'/g,"''");add("IFCBUILDINGELEMENTPROXY('2"+String(id).padStart(21,"0").slice(-21)+"',$,'"+nm+"',$,'Sculta mesh',$,$,#"+pd+",$,.NOTDEFINED.)");}
+ return "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('Sculta IFC4 tessellated export'),'2;1');\nFILE_NAME('sculta.ifc','2026-12-22T00:00:00',('Sculta'),('OpenAI'),'Sculta','Sculta','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+L.join("\n")+"\nENDSEC;\nEND-ISO-10303-21;\n";
+}
 
 function reply(body, status = 200, headers = {}) {
   return new Response(body, { status, headers: { ...cors, ...headers } });
@@ -72,7 +90,7 @@ function authorized(request, env) {
   return Boolean(key) && request.headers.get("authorization") === `Bearer ${key}`;
 }
 
-const formats = new Set(["glb", "stl", "obj", "3mf", "step", "stp", "svg", "png"]);
+const formats = new Set(["glb", "stl", "obj", "3mf", "step", "stp", "svg", "png", "ifc", "dxf"]);
 
 export default {
   async fetch(request, env) {
@@ -92,7 +110,7 @@ export default {
           "POST /eval": "Evaluate Sculta-Pipe source and return JSON observation",
           "POST /export?format=glb": "Export model bytes",
           "POST /render?size=512": "Render PNG preview",
-          "POST /draw": "Generate SVG blueprint"
+          "POST /draw": "Generate SVG blueprint", "POST /export?format=ifc": "Export IFC4 tessellated geometry", "POST /export?format=dxf": "Export 3D DXF mesh"
         }
       }), 200, { "content-type": "application/json; charset=utf-8" });
     }
@@ -154,11 +172,11 @@ export default {
           return reply(JSON.stringify({ error: "Unsupported format", supported: [...formats] }), 400,
             { "content-type": "application/json; charset=utf-8" });
         }
-        const bytes = await exportMesh(source, format, { strict: true, scene: true });
+        let bytes;if(format==="ifc"||format==="dxf"){const glb=await exportMesh(source,"glb",{strict:true,scene:true});const meshes=glbMeshes(glb);bytes=new TextEncoder().encode(format==="ifc"?ifcMesh(meshes):dxfMesh(meshes));}else{bytes=await exportMesh(source,format,{strict:true,scene:true});}
         const mime = {
           glb: "model/gltf-binary", stl: "model/stl", obj: "text/plain; charset=utf-8",
           "3mf": "model/3mf", step: "model/step", stp: "model/step",
-          svg: "image/svg+xml", png: "image/png"
+          svg: "image/svg+xml", png: "image/png", ifc: "application/x-step", dxf: "application/dxf"
         }[format];
         return reply(bytes, 200, {
           "content-type": mime,
