@@ -143,7 +143,7 @@ export default {
 
     try {
       if (url.pathname === "/eval") {
-        const observation = await evalPipe(source, { strict: true });
+        const observation = await evalPipe(source, { strict: true, scene: true });
         return reply(JSON.stringify(observation), 200,
           { "content-type": "application/json; charset=utf-8" });
       }
@@ -154,7 +154,7 @@ export default {
           return reply(JSON.stringify({ error: "Unsupported format", supported: [...formats] }), 400,
             { "content-type": "application/json; charset=utf-8" });
         }
-        const bytes = await exportMesh(source, format, { strict: true });
+        const bytes = await exportMesh(source, format, { strict: true, scene: true });
         const mime = {
           glb: "model/gltf-binary", stl: "model/stl", obj: "text/plain; charset=utf-8",
           "3mf": "model/3mf", step: "model/step", stp: "model/step",
@@ -169,11 +169,11 @@ export default {
 
       if (url.pathname === "/render") {
         const size = Math.min(2048, Math.max(128, Number(url.searchParams.get("size") || 512)));
-        const png = await renderPng(source, size, { strict: true });
+        const png = await renderPng(source, size, { strict: true, scene: true });
         return reply(png, 200, { "content-type": "image/png", "cache-control": "no-store" });
       }
 
-      const svg = await drawSvg(source, { strict: true });
+      const svg = await drawSvg(source, { strict: true, scene: true });
       return reply(svg, 200, { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store" });
     } catch (error) {
       return reply(JSON.stringify({
