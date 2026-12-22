@@ -17,45 +17,45 @@ vessel = revolve([
 ], segs=96) | mat("vessel_steel", color=(0.68,0.72,0.76), metallic=0.72, roughness=0.28)
 
 # Support skirt and annular base ring. Drawing shows nominal base OD about 4010 mm.
-_skirt = pipe(2005,1988,1450) | move(0,0,0) | mat("skirt_steel", color=(0.32,0.38,0.44), metallic=0.72)
-_base_ring = revolve([(1980,0),(2005,0),(2005,80),(1805,80),(1805,55),(1980,55)], segs=96) | mat("base_ring", color=(0.40,0.44,0.48), metallic=0.7)
+Skirt = pipe(2005,1988,1450) | move(0,0,0) | mat("skirt_steel", color=(0.32,0.38,0.44), metallic=0.72)
+BaseRing = revolve([(1980,0),(2005,0),(2005,80),(1805,80),(1805,55),(1980,55)], segs=96) | mat("base_ring", color=(0.40,0.44,0.48), metallic=0.7)
 
 # Main process nozzles DN300, radial stubs and raised flanges.
-_n1 = cyl(154,360,axis=x,segs=48) | move(2050,0,4909) | mat("nozzle_inlet", color=(0.58,0.63,0.68), metallic=0.75)
-_n2 = cyl(154,360,axis=x,segs=48) | move(2050,0,3409) | mat("nozzle_outlet", color=(0.58,0.63,0.68), metallic=0.75)
-_f1 = cyl(220,32,axis=x,segs=48) | move(2240,0,4909) | mat("flange", color=(0.38,0.43,0.48), metallic=0.8)
-_f2 = cyl(220,32,axis=x,segs=48) | move(2240,0,3409) | mat("flange", color=(0.38,0.43,0.48), metallic=0.8)
+NozzleInlet = cyl(154,360,axis=x,segs=48) | move(2050,0,4909) | mat("nozzle_inlet", color=(0.58,0.63,0.68), metallic=0.75)
+NozzleOutlet = cyl(154,360,axis=x,segs=48) | move(2050,0,3409) | mat("nozzle_outlet", color=(0.58,0.63,0.68), metallic=0.75)
+FlangeInlet = cyl(220,32,axis=x,segs=48) | move(2240,0,4909) | mat("flange", color=(0.38,0.43,0.48), metallic=0.8)
+FlangeOutlet = cyl(220,32,axis=x,segs=48) | move(2240,0,3409) | mat("flange", color=(0.38,0.43,0.48), metallic=0.8)
 
 # Manhole M1 DN600 on lower shell; shown as a vertical-facing side access cover.
-_mh_neck = cyl(310,180,axis=y,segs=64) | move(0,-1980,1050) | mat("manhole_neck", color=(0.45,0.50,0.55), metallic=0.75)
-_mh_cover = cyl(360,28,axis=y,segs=64) | move(0,-2075,1050) | mat("manhole_cover", color=(0.70,0.73,0.76), metallic=0.8)
+ManholeNeck = cyl(310,180,axis=y,segs=64) | move(0,-1980,1050) | mat("manhole_neck", color=(0.45,0.50,0.55), metallic=0.75)
+ManholeCover = cyl(360,28,axis=y,segs=64) | move(0,-2075,1050) | mat("manhole_cover", color=(0.70,0.73,0.76), metallic=0.8)
 
 # Small instrument and vent bosses around the upper head (schematic locations).
-_n4 = cyl(14,130,axis=z,segs=32) | move(-300,0,8250) | mat("instrument", color=(0.72,0.75,0.78), metallic=0.7)
-_n5 = cyl(14,130,axis=z,segs=32) | move(300,0,8250) | mat("instrument", color=(0.72,0.75,0.78), metallic=0.7)
-_n6 = cyl(27,150,axis=z,segs=32) | move(0,300,8250) | mat("instrument", color=(0.72,0.75,0.78), metallic=0.7)
-_n7 = cyl(14,150,axis=z,segs=32) | move(-550,0,8200) | mat("vent", color=(0.72,0.75,0.78), metallic=0.7)
-_n8 = cyl(14,150,axis=z,segs=32) | move(550,0,8200) | mat("spare_boss", color=(0.72,0.75,0.78), metallic=0.7)
+InstrumentN4 = cyl(14,130,axis=z,segs=32) | move(-300,0,8250) | mat("instrument", color=(0.72,0.75,0.78), metallic=0.7)
+InstrumentN5 = cyl(14,130,axis=z,segs=32) | move(300,0,8250) | mat("instrument", color=(0.72,0.75,0.78), metallic=0.7)
+InstrumentN6 = cyl(27,150,axis=z,segs=32) | move(0,300,8250) | mat("instrument", color=(0.72,0.75,0.78), metallic=0.7)
+VentN7 = cyl(14,150,axis=z,segs=32) | move(-550,0,8200) | mat("vent", color=(0.72,0.75,0.78), metallic=0.7)
+BossN8 = cyl(14,150,axis=z,segs=32) | move(550,0,8200) | mat("spare_boss", color=(0.72,0.75,0.78), metallic=0.7)
 
 # Lifting lugs and tailing lugs — simplified plates, repeated around upper shell.
-_lug0 = box(260,90,360) | move(0,1880,7600) | mat("lifting_lug", color=(0.38,0.44,0.50), metallic=0.75)
-_lug1 = box(260,90,360) | rot(0,0,90) | move(1880,0,7600) | mat("lifting_lug", color=(0.38,0.44,0.50), metallic=0.75)
-_lug2 = box(260,90,360) | move(0,-1880,7600) | mat("lifting_lug", color=(0.38,0.44,0.50), metallic=0.75)
-_lug3 = box(260,90,360) | rot(0,0,90) | move(-1880,0,7600) | mat("lifting_lug", color=(0.38,0.44,0.50), metallic=0.75)
+LiftingLug0 = box(260,90,360) | move(0,1880,7600) | mat("lifting_lug", color=(0.38,0.44,0.50), metallic=0.75)
+LiftingLug1 = box(260,90,360) | rot(0,0,90) | move(1880,0,7600) | mat("lifting_lug", color=(0.38,0.44,0.50), metallic=0.75)
+LiftingLug2 = box(260,90,360) | move(0,-1880,7600) | mat("lifting_lug", color=(0.38,0.44,0.50), metallic=0.75)
+LiftingLug3 = box(260,90,360) | rot(0,0,90) | move(-1880,0,7600) | mat("lifting_lug", color=(0.38,0.44,0.50), metallic=0.75)
 
 # Anchor bolts: 24-M36 equally spaced around skirt base, schematic.
-_bolt0 = cyl(18,260,segs=16) | move(1900,0,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt1 = cyl(18,260,segs=16) | move(1645,950,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt2 = cyl(18,260,segs=16) | move(950,1645,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt3 = cyl(18,260,segs=16) | move(0,1900,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt4 = cyl(18,260,segs=16) | move(-950,1645,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt5 = cyl(18,260,segs=16) | move(-1645,950,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt6 = cyl(18,260,segs=16) | move(-1900,0,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt7 = cyl(18,260,segs=16) | move(-1645,-950,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt8 = cyl(18,260,segs=16) | move(-950,-1645,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt9 = cyl(18,260,segs=16) | move(0,-1900,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt10 = cyl(18,260,segs=16) | move(950,-1645,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
-_bolt11 = cyl(18,260,segs=16) | move(1645,-950,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt0 = cyl(18,260,segs=16) | move(1900,0,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt1 = cyl(18,260,segs=16) | move(1645,950,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt2 = cyl(18,260,segs=16) | move(950,1645,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt3 = cyl(18,260,segs=16) | move(0,1900,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt4 = cyl(18,260,segs=16) | move(-950,1645,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt5 = cyl(18,260,segs=16) | move(-1645,950,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt6 = cyl(18,260,segs=16) | move(-1900,0,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt7 = cyl(18,260,segs=16) | move(-1645,-950,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt8 = cyl(18,260,segs=16) | move(-950,-1645,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt9 = cyl(18,260,segs=16) | move(0,-1900,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt10 = cyl(18,260,segs=16) | move(950,-1645,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
+AnchorBolt11 = cyl(18,260,segs=16) | move(1645,-950,40) | mat("anchor_bolt", color=(0.72,0.74,0.76), metallic=0.8)
 
 # Drawing data: OD 3800, shell t=12, head t>=14, straight shell height 6150,
 # overall shown 9885, base OD about 4010, 24-M36 anchor bolts.
